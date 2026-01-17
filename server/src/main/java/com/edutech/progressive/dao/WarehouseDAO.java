@@ -4,10 +4,14 @@ import com.edutech.progressive.entity.Warehouse;
 
 import java.util.List;
 
+import java.util.List;
+
 public interface WarehouseDAO {
     int addWarehouse(Warehouse warehouse);
     Warehouse getWarehouseById(int warehouseId);
-    void updateWarehouse (Warehouse warehouse);
-    void deleteWarehouse (int warehouseId);
+    void updateWarehouse(Warehouse warehouse);
+    void deleteWarehouse(int warehouseId);
     List<Warehouse> getAllWarehouse();
+    List<Warehouse> getWarehouseBySupplier(int supplierId);
+    List<Warehouse> getWarehousesSortedByCapacity();
 }
