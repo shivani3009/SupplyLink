@@ -1,54 +1,67 @@
 package com.edutech.progressive.config;
 
-
 import java.io.IOException;
+ 
 import java.io.InputStream;
-import java.sql.Connection;
-import java.sql.DriverManager;
+ 
+import java.util.Objects;
+ 
 import java.util.Properties;
+ 
+import java.sql.Connection;
+ 
+import java.sql.DriverManager;
+ 
+import java.sql.SQLException;
+ 
+import java.util.Objects;
+
 
 public class DatabaseConnectionManager {
-    private static final Properties properties = new Properties();
-    private static volatile boolean loaded = false;
-
-    private DatabaseConnectionManager() { }
-
-    private static void loadProperties() {
-        if (loaded) return;
-        synchronized (DatabaseConnectionManager.class) {
-            if (loaded) return;
-            try (InputStream in = DatabaseConnectionManager.class
-                    .getClassLoader()
-                    .getResourceAsStream("application.properties")) {
-                if (in == null) {
-                    throw new RuntimeException("application.properties not found in classpath");
-                }
-                properties.load(in);
-                String driver = properties.getProperty("db.driver");
-                if (driver != null && !driver.isBlank()) {
-                    Class.forName(driver);
-                }
-                loaded = true;
-            } catch (IOException e) {
-                throw new RuntimeException("Failed to load application.properties", e);
-            } catch (ClassNotFoundException e) {
-                throw new RuntimeException("DB driver class not found", e);
-            }
-        }
-    }
-
-    public static Connection getConnection() {
+ 
+    private static final Properties properties=new Properties();
+ 
+    static{
+ 
         loadProperties();
-        try {
-            String url = properties.getProperty("db.url");
-            String user = properties.getProperty("db.username");
-            String pass = properties.getProperty("db.password");
-            if (url == null || user == null) {
-                throw new RuntimeException("Missing db.url or db.username in application.properties");
-            }
-            return DriverManager.getConnection(url, user, pass);
-        } catch (Exception e) {
-            throw new RuntimeException("Cannot create DB connection", e);
-        }
+
     }
+ 
+    private static void loadProperties(){
+ 
+        try(InputStream input=DatabaseConnectionManager.class.getClassLoader().getResourceAsStream("application.properties")){
+ 
+            if(input==null){
+ 
+                throw new IllegalStateException("resource.properties not found in classpath");
+ 
+            }
+ 
+            properties.load(input);
+ 
+        }catch(IOException e){
+ 
+            throw new RuntimeException("Error loading properties file",e);
+ 
+        }
+ 
+    }
+
+    public static Connection getConnection() throws SQLException{
+ 
+        String url=properties.getProperty("spring.datasource.url");
+ 
+        String user=properties.getProperty("spring.datasource.username");
+ 
+        String password=properties.getProperty("spring.datasource.password");
+ 
+        return DriverManager.getConnection(url, user, password);
+ 
+    }
+ 
+
+
+ 
 }
+ 
+ 

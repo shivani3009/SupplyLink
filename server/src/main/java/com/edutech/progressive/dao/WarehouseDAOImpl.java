@@ -1,7 +1,9 @@
 package com.edutech.progressive.dao;
 
-
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -9,136 +11,376 @@ import com.edutech.progressive.config.DatabaseConnectionManager;
 import com.edutech.progressive.entity.Warehouse;
 
 public class WarehouseDAOImpl implements WarehouseDAO {
-
+ 
     @Override
-    public int addWarehouse(Warehouse warehouse) {
-        String sql = "INSERT INTO Warehouse (supplier_id, warehouse_name, location, capacity) VALUES (?, ?, ?, ?)";
-        try (Connection conn = DatabaseConnectionManager.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
-            ps.setInt(1, warehouse.getSupplierId());
-            ps.setString(2, warehouse.getWarehouseName());
-            ps.setString(3, warehouse.getLocation());
-            ps.setInt(4, warehouse.getCapacity());
 
-            int rows = ps.executeUpdate();
-            if (rows > 0) {
-                try (ResultSet rs = ps.getGeneratedKeys()) {
-                    if (rs.next()) return rs.getInt(1);
-                }
+    public int addWarehouse(Warehouse warehouse) throws SQLException {
+
+
+        Connection connection = null;
+
+
+        PreparedStatement statement = null;
+
+
+        int generatedID = -1;
+ 
+        try {
+
+
+            connection = DatabaseConnectionManager.getConnection();
+
+
+            String sql = "INSERT INTO warehouse (supplier_id, warehouse_name, location, capacity) VALUES (?, ?, ?, ?)";
+
+
+            statement = connection.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS);
+
+
+            statement.setInt(1, warehouse.getSupplierId());
+
+
+            statement.setString(2, warehouse.getWarehouseName());
+
+
+            statement.setString(3, warehouse.getLocation());
+
+
+            statement.setDouble(4, warehouse.getCapacity());
+
+
+            statement.executeUpdate();
+ 
+            ResultSet resultSet = statement.getGeneratedKeys();
+
+
+            if (resultSet.next()) {
+
+
+                generatedID = resultSet.getInt(1);
+
+
+                warehouse.setWarehouseId(generatedID);
+
+
             }
-            return rows;
+
+
         } catch (SQLException e) {
-            throw new RuntimeException("Error adding warehouse", e);
-        }
-    }
 
-    @Override
-    public Warehouse getWarehouseById(int warehouseId) {
-        String sql = "SELECT warehouse_id, supplier_id, warehouse_name, location, capacity FROM Warehouse WHERE warehouse_id=?";
-        try (Connection conn = DatabaseConnectionManager.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setInt(1, warehouseId);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    Warehouse w = new Warehouse();
-                    w.setWarehouseId(rs.getInt("warehouse_id"));
-                    w.setSupplierId(rs.getInt("supplier_id"));
-                    w.setWarehouseName(rs.getString("warehouse_name"));
-                    w.setLocation(rs.getString("location"));
-                    w.setCapacity(rs.getInt("capacity"));
-                    return w;
-                }
-                return null;
+            e.printStackTrace();
+
+
+            throw e;
+
+
+        } finally {
+
+
+            if (statement != null) {
+
+
+                statement.close();
+
+
             }
-        } catch (SQLException e) {
-            throw new RuntimeException("Error fetching warehouse by id", e);
+
+
         }
+
+
+        return generatedID;
+
+
     }
-
+ 
     @Override
-    public void updateWarehouse(Warehouse warehouse) {
-        String sql = "UPDATE Warehouse SET supplier_id=?, warehouse_name=?, location=?, capacity=? WHERE warehouse_id=?";
-        try (Connection conn = DatabaseConnectionManager.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setInt(1, warehouse.getSupplierId());
-            ps.setString(2, warehouse.getWarehouseName());
-            ps.setString(3, warehouse.getLocation());
-            ps.setInt(4, warehouse.getCapacity());
-            ps.setInt(5, warehouse.getWarehouseId());
-            ps.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException("Error updating warehouse", e);
-        }
-    }
 
-    @Override
-    public void deleteWarehouse(int warehouseId) {
-        String sql = "DELETE FROM Warehouse WHERE warehouse_id=?";
-        try (Connection conn = DatabaseConnectionManager.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+    public Warehouse getWarehouseById(int warehouseId) throws SQLException {
 
-            ps.setInt(1, warehouseId);
-            ps.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException("Error deleting warehouse", e);
-        }
-    }
 
-    @Override
-    public List<Warehouse> getAllWarehouse() {
-        String sql = "SELECT warehouse_id, supplier_id, warehouse_name, location, capacity FROM Warehouse";
-        List<Warehouse> list = new ArrayList<>();
-        try (Connection conn = DatabaseConnectionManager.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+        Connection connection = null;
 
-            while (rs.next()) {
-                Warehouse w = new Warehouse();
-                w.setWarehouseId(rs.getInt("warehouse_id"));
-                w.setSupplierId(rs.getInt("supplier_id"));
-                w.setWarehouseName(rs.getString("warehouse_name"));
-                w.setLocation(rs.getString("location"));
-                w.setCapacity(rs.getInt("capacity"));
-                list.add(w);
+
+        PreparedStatement statement = null;
+
+
+        ResultSet resultSet = null;
+ 
+        try {
+
+
+            connection = DatabaseConnectionManager.getConnection();
+
+
+            String sql = "SELECT * FROM warehouse WHERE warehouse_id = ?";
+
+
+            statement = connection.prepareStatement(sql);
+
+
+            statement.setInt(1, warehouseId);
+
+
+            resultSet = statement.executeQuery();
+ 
+            if (resultSet.next()) {
+
+
+                int supplierId = resultSet.getInt("supplier_id");
+
+
+                String warehouseName = resultSet.getString("warehouse_name");
+
+
+                String location = resultSet.getString("location");
+
+
+                int capacity = resultSet.getInt("capacity");
+
+
+                return new Warehouse(warehouseId, supplierId, warehouseName, location, capacity);
+
+
             }
+
+
         } catch (SQLException e) {
-            throw new RuntimeException("Error fetching all warehouses", e);
-        }
-        return list;
-    }
 
-    @Override
-    public List<Warehouse> getWarehouseBySupplier(int supplierId) {
-        String sql = "SELECT warehouse_id, supplier_id, warehouse_name, location, capacity FROM Warehouse WHERE supplier_id=?";
-        List<Warehouse> list = new ArrayList<>();
-        try (Connection conn = DatabaseConnectionManager.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setInt(1, supplierId);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    Warehouse w = new Warehouse();
-                    w.setWarehouseId(rs.getInt("warehouse_id"));
-                    w.setSupplierId(rs.getInt("supplier_id"));
-                    w.setWarehouseName(rs.getString("warehouse_name"));
-                    w.setLocation(rs.getString("location"));
-                    w.setCapacity(rs.getInt("capacity"));
-                    list.add(w);
-                }
+            e.printStackTrace();
+
+
+            throw e;
+
+
+        } finally {
+
+
+            if (connection != null) {
+
+
+                connection.close();
+
+
             }
-        } catch (SQLException e) {
-            throw new RuntimeException("Error fetching warehouses by supplier", e);
+
+
         }
-        return list;
+
+
+        return null;
+
+
+    }
+ 
+    @Override
+
+
+    public void updateWarehouse(Warehouse warehouse) throws SQLException {
+
+
+        Connection connection = null;
+
+
+        PreparedStatement statement = null;
+ 
+        try {
+
+
+            connection = DatabaseConnectionManager.getConnection();
+
+
+            String sql = "UPDATE warehouse SET supplier_id =?, warehouse_name =?, location =?, capacity =? WHERE warehouse_id = ?";
+
+
+            statement = connection.prepareStatement(sql);
+
+
+            statement.setInt(1, warehouse.getSupplierId());
+
+
+            statement.setString(2, warehouse.getWarehouseName());
+
+
+            statement.setString(3, warehouse.getLocation());
+
+
+            statement.setInt(4, warehouse.getCapacity());
+
+
+            statement.setInt(5, warehouse.getWarehouseId());
+
+
+            statement.executeUpdate();
+
+
+        } catch (SQLException e) {
+
+
+            e.printStackTrace();
+
+
+            throw e;
+
+
+        } finally {
+
+
+            if (connection != null) {
+
+
+                connection.close();
+
+
+            }
+
+
+        }
+
+
+    }
+ 
+    @Override
+
+
+    public void deleteWarehouse(int warehouseId) throws SQLException {
+
+
+        Connection connection = null;
+
+
+        PreparedStatement statement = null;
+ 
+        try {
+
+
+            connection = DatabaseConnectionManager.getConnection();
+
+
+            String sql = "DELETE FROM warehouse WHERE warehouse_id = ?";
+
+
+            statement = connection.prepareStatement(sql);
+
+
+            statement.setInt(1, warehouseId);
+
+
+            statement.executeUpdate();
+
+
+        } catch (SQLException e) {
+
+
+            e.printStackTrace();
+
+
+            throw e; 
+
+
+        } finally {
+
+
+            if (connection != null) {
+
+
+                connection.close();
+
+
+            }
+
+
+        }
+
+
+    }
+ 
+    @Override
+
+
+    public List<Warehouse> getAllWarehouse() throws SQLException {
+
+
+        List<Warehouse> warehouses = new ArrayList<>();
+
+
+        Connection connection = null;
+
+
+        PreparedStatement statement = null;
+
+
+        ResultSet resultSet = null;
+ 
+        try {
+
+
+            connection = DatabaseConnectionManager.getConnection();
+
+
+            String sql = "SELECT * FROM warehouse";
+
+
+            statement = connection.prepareStatement(sql);
+
+
+            resultSet = statement.executeQuery();
+ 
+            while (resultSet.next()) {
+
+
+                int warehouseId = resultSet.getInt("warehouse_id");
+
+
+                int supplierId = resultSet.getInt("supplier_id");
+
+
+                String warehouseName = resultSet.getString("warehouse_name");
+
+
+                String location = resultSet.getString("location");
+
+
+                int capacity = resultSet.getInt("capacity");
+
+
+                warehouses.add(new Warehouse(warehouseId, supplierId, warehouseName, location, capacity));
+
+
+            }
+
+
+        } catch (SQLException e) {
+
+
+            e.printStackTrace();
+
+
+            throw e; 
+
+
+        } finally {
+
+
+            if (connection != null) {
+
+
+                connection.close();
+
+
+            }
+
+
+        }
+ 
+        return warehouses;
+
+
     }
 
-    @Override
-    public List<Warehouse> getWarehousesSortedByCapacity() {
-        List<Warehouse> list = getAllWarehouse();
-        list.sort(Warehouse.BY_CAPACITY_DESC);
-        return list;
-    }
+
 }

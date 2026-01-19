@@ -1,7 +1,9 @@
 package com.edutech.progressive.dao;
 
-import java.math.BigDecimal;
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -9,117 +11,389 @@ import com.edutech.progressive.config.DatabaseConnectionManager;
 import com.edutech.progressive.entity.Product;
 
 public class ProductDAOImpl implements ProductDAO {
-
+ 
     @Override
-    public int addProduct(Product product) {
-        String sql = "INSERT INTO Product (warehouse_id, product_name, product_description, quantity, price) " +
-                     "VALUES (?, ?, ?, ?, ?)";
-        try (Connection conn = DatabaseConnectionManager.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
-            ps.setInt(1, product.getWarehouseId());
-            ps.setString(2, product.getProductName());
-            ps.setString(3, product.getProductDescription());
-            ps.setInt(4, product.getQuantity());
-            BigDecimal priceDecimal = new BigDecimal(product.getPrice()).movePointLeft(2);
-            ps.setBigDecimal(5, priceDecimal);
 
-            int rows = ps.executeUpdate();
-            if (rows > 0) {
-                try (ResultSet rs = ps.getGeneratedKeys()) {
-                    if (rs.next()) return rs.getInt(1);
-                }
+    public int addProduct(Product product) throws SQLException {
+
+
+        Connection connection = null;
+
+
+        PreparedStatement statement = null;
+
+
+        int generatedID = -1;
+ 
+        try {
+
+
+            connection = DatabaseConnectionManager.getConnection();
+
+
+            String sql = "INSERT INTO product (warehouse_id, product_name, product_description, quantity, price) VALUES (?, ?, ?, ?, ?)";
+
+
+            statement = connection.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS);
+
+
+            statement.setDouble(1, product.getWarehouseId());
+
+
+            statement.setString(2, product.getProductName());
+
+
+            statement.setString(3, product.getProductDescription());
+
+
+            statement.setInt(4, product.getQuantity());
+
+
+            statement.setDouble(5, product.getPrice());
+
+
+            statement.executeUpdate();
+ 
+            ResultSet resultSet = statement.getGeneratedKeys();
+
+
+            if (resultSet.next()) {
+
+
+                generatedID = resultSet.getInt(1);
+
+
+                product.setProductId(generatedID);
+
+
             }
-            return rows; // fallback
+
+
         } catch (SQLException e) {
-            throw new RuntimeException("Error adding product", e);
-        }
-    }
 
-    @Override
-    public Product getProductById(int productId) {
-        String sql = "SELECT product_id, warehouse_id, product_name, product_description, quantity, price " +
-                     "FROM Product WHERE product_id = ?";
-        try (Connection conn = DatabaseConnectionManager.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setInt(1, productId);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    Product p = new Product();
-                    p.setProductId(rs.getInt("product_id"));
-                    p.setWarehouseId(rs.getInt("warehouse_id"));
-                    p.setProductName(rs.getString("product_name"));
-                    p.setProductDescription(rs.getString("product_description"));
-                    p.setQuantity(rs.getInt("quantity"));
-                    long cents = rs.getBigDecimal("price").movePointRight(2).longValueExact();
-                    p.setPrice(cents);
-                    return p;
-                }
-                return null;
+            e.printStackTrace();
+
+
+            throw e; 
+
+
+        } finally {
+
+
+
+            if (statement != null) {
+
+
+                statement.close();
+
+
             }
-        } catch (SQLException e) {
-            throw new RuntimeException("Error fetching product by id", e);
+
+
         }
+
+
+        return generatedID;
+
+
     }
-
+ 
     @Override
-    public void updateProduct(Product product) {
-        String sql = "UPDATE Product SET warehouse_id=?, product_name=?, product_description=?, quantity=?, price=? " +
-                     "WHERE product_id=?";
-        try (Connection conn = DatabaseConnectionManager.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setInt(1, product.getWarehouseId());
-            ps.setString(2, product.getProductName());
-            ps.setString(3, product.getProductDescription());
-            ps.setInt(4, product.getQuantity());
-            BigDecimal priceDecimal = new BigDecimal(product.getPrice()).movePointLeft(2);
-            ps.setBigDecimal(5, priceDecimal);
-            ps.setInt(6, product.getProductId());
 
-            ps.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException("Error updating product", e);
-        }
-    }
+    public Product getProductById(int productId) throws SQLException {
 
-    @Override
-    public void deleteProduct(int productId) {
-        String sql = "DELETE FROM Product WHERE product_id=?";
-        try (Connection conn = DatabaseConnectionManager.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setInt(1, productId);
-            ps.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException("Error deleting product", e);
-        }
-    }
+        Connection connection = null;
 
-    @Override
-    public List<Product> getAllProducts() {
-        String sql = "SELECT product_id, warehouse_id, product_name, product_description, quantity, price FROM Product";
-        List<Product> list = new ArrayList<>();
-        try (Connection conn = DatabaseConnectionManager.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
 
-            while (rs.next()) {
-                Product p = new Product();
-                p.setProductId(rs.getInt("product_id"));
-                p.setWarehouseId(rs.getInt("warehouse_id"));
-                p.setProductName(rs.getString("product_name"));
-                p.setProductDescription(rs.getString("product_description"));
-                p.setQuantity(rs.getInt("quantity"));
-                long cents = rs.getBigDecimal("price").movePointRight(2).longValueExact();
-                p.setPrice(cents);
-                list.add(p);
+        PreparedStatement statement = null;
+
+
+        ResultSet resultSet = null;
+ 
+        try {
+
+
+            connection = DatabaseConnectionManager.getConnection();
+
+
+            String sql = "SELECT * FROM product WHERE product_id = ?";
+
+
+            statement = connection.prepareStatement(sql);
+
+
+            statement.setInt(1, productId);
+
+
+            resultSet = statement.executeQuery();
+ 
+            if (resultSet.next()) {
+
+
+                int warehouseId = resultSet.getInt("warehouse_id");
+
+
+                String productName = resultSet.getString("product_name");
+
+
+                String productDescription = resultSet.getString("product_description");
+
+
+                int quantity = resultSet.getInt("quantity");
+
+
+                Long price = (long) resultSet.getDouble("price");
+
+
+                return new Product(productId, warehouseId, productName, productDescription, quantity, price);
+
+
             }
+
+
         } catch (SQLException e) {
-            throw new RuntimeException("Error fetching all products", e);
+
+
+            e.printStackTrace();
+
+
+            throw e; // Rethrow the exception
+
+
+        } finally {
+
+
+            if (connection != null) {
+
+
+                connection.close();
+
+
+            }
+
+
         }
-        return list;
+
+
+        return null;
+
+
     }
+ 
+    @Override
+
+
+    public void updateProduct(Product product) throws SQLException {
+
+
+        Connection connection = null;
+
+
+        PreparedStatement statement = null;
+ 
+        try {
+
+
+            connection = DatabaseConnectionManager.getConnection();
+
+
+            String sql = "UPDATE product SET warehouse_id = ?, product_name = ?, product_description = ?, quantity =?, price =? WHERE product_id = ?";
+
+
+            statement = connection.prepareStatement(sql);
+
+
+            statement.setInt(1, product.getWarehouseId());
+
+
+            statement.setString(2, product.getProductName());
+
+
+            statement.setString(3, product.getProductDescription());
+
+
+            statement.setInt(4, product.getQuantity());
+
+
+            statement.setDouble(5, product.getPrice());
+
+
+            statement.setInt(6, product.getProductId());
+
+
+            statement.executeUpdate();
+
+
+        } catch (SQLException e) {
+
+
+            e.printStackTrace();
+
+
+            throw e; // Rethrow the exception
+
+
+        } finally {
+
+
+            if (connection != null) {
+
+
+                connection.close();
+
+
+            }
+
+
+        }
+
+
+    }
+ 
+    @Override
+
+
+    public void deleteProduct(int productId) throws SQLException {
+
+
+        Connection connection = null;
+
+
+        PreparedStatement statement = null;
+ 
+        try {
+
+
+            connection = DatabaseConnectionManager.getConnection();
+
+
+            String sql = "DELETE FROM product WHERE product_id = ?";
+
+
+            statement = connection.prepareStatement(sql);
+
+
+            statement.setInt(1, productId);
+
+
+            statement.executeUpdate();
+
+
+        } catch (SQLException e) {
+
+
+            e.printStackTrace();
+
+
+            throw e; // Rethrow the exception
+
+
+        } finally {
+
+
+            if (connection != null) {
+
+
+                connection.close();
+
+
+            }
+
+
+        }
+
+
+    }
+ 
+    @Override
+
+
+    public List<Product> getAllProducts() throws SQLException {
+
+
+        List<Product> products = new ArrayList<>();
+
+
+        Connection connection = null;
+
+
+        PreparedStatement statement = null;
+
+
+        ResultSet resultSet = null;
+ 
+        try {
+
+
+            connection = DatabaseConnectionManager.getConnection();
+
+
+            String sql = "SELECT * FROM product";
+
+
+            statement = connection.prepareStatement(sql);
+
+
+            resultSet = statement.executeQuery();
+ 
+            while (resultSet.next()) {
+
+
+                int productId = resultSet.getInt("product_id");
+
+
+                int warehouseId = resultSet.getInt("warehouse_id");
+
+
+                String productName = resultSet.getString("product_name");
+
+
+                String productDescription = resultSet.getString("product_description");
+
+
+                int quantity = resultSet.getInt("quantity");
+
+
+                Long price = (long) resultSet.getDouble("price");
+
+
+                products.add(new Product(productId, warehouseId, productName, productDescription, quantity, price));
+
+
+            }
+
+
+        } catch (SQLException e) {
+
+
+            e.printStackTrace();
+
+
+            throw e; // Rethrow the exception
+
+
+        } finally {
+
+
+            if (connection != null) {
+
+
+                connection.close();
+
+
+            }
+
+
+        }
+ 
+        return products;
+
+
+    }
+
+
 }
-

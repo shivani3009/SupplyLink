@@ -1,138 +1,426 @@
 package com.edutech.progressive.dao;
 
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 
 import com.edutech.progressive.config.DatabaseConnectionManager;
 import com.edutech.progressive.entity.Supplier;
 
 public class SupplierDAOImpl implements SupplierDAO {
-
+ 
+ 
     @Override
-    public int addSupplier(Supplier supplier) {
-        String sql = "INSERT INTO Supplier (supplier_name, username, password, contact_email, contact_phone, address, role) "
-                +
-                "VALUES (?, ?, ?, ?, ?, ?, ?)";
-        try (Connection conn = DatabaseConnectionManager.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
-            ps.setString(1, supplier.getSupplierName());
-            ps.setString(2, supplier.getUsername());
-            ps.setString(3, supplier.getPassword());
-            ps.setString(4, supplier.getEmail());
-            ps.setString(5, supplier.getPhone());
-            ps.setString(6, supplier.getAddress());
-            ps.setString(7, supplier.getRole()); // may be null
 
-            int rows = ps.executeUpdate();
-            if (rows > 0) {
-                try (ResultSet rs = ps.getGeneratedKeys()) {
-                    if (rs.next())
-                        return rs.getInt(1);
-                }
+    public int addSupplier(Supplier supplier) throws SQLException {
+
+
+        Connection connection = null;
+
+
+        PreparedStatement statement = null;
+
+
+        int generatedID = -1;
+ 
+        try {
+
+
+            connection = DatabaseConnectionManager.getConnection();
+
+
+            String sql = "INSERT INTO supplier (supplier_name, email, phone, username, password, address, role) VALUES (?, ?, ?, ?, ?, ?, ?)";
+
+
+            statement = connection.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS);
+
+
+            statement.setString(1, supplier.getSupplierName());
+
+
+            statement.setString(2, supplier.getEmail());
+
+
+            statement.setString(3, supplier.getPhone());
+
+
+            statement.setString(4, supplier.getUsername());
+
+
+            statement.setString(5, supplier.getPassword());
+
+
+            statement.setString(6, supplier.getAddress());
+
+
+            statement.setString(7, supplier.getRole());
+
+
+            statement.executeUpdate();
+ 
+            ResultSet resultSet = statement.getGeneratedKeys();
+
+
+            if (resultSet.next()) {
+
+
+                generatedID = resultSet.getInt(1);
+
+
+                supplier.setSupplierId(generatedID);
+
+
             }
-            return rows;
+
+
         } catch (SQLException e) {
-            throw new RuntimeException("Error adding supplier", e);
-        }
-    }
 
-    @Override
-    public Supplier getSupplierById(int supplierId) {
-        String sql = "SELECT supplier_id, supplier_name, username, password, contact_email, contact_phone, address, role "
-                +
-                "FROM Supplier WHERE supplier_id = ?";
-        try (Connection conn = DatabaseConnectionManager.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setInt(1, supplierId);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    Supplier s = new Supplier();
-                    s.setSupplierId(rs.getInt("supplier_id"));
-                    s.setSupplierName(rs.getString("supplier_name"));
-                    s.setUsername(rs.getString("username"));
-                    s.setPassword(rs.getString("password"));
-                    s.setEmail(rs.getString("contact_email"));
-                    s.setPhone(rs.getString("contact_phone"));
-                    s.setAddress(rs.getString("address"));
-                    s.setRole(rs.getString("role"));
-                    return s;
-                }
-                return null;
+            e.printStackTrace();
+
+
+            throw e; // Rethrow the exception
+
+
+        } finally {
+
+
+            // Close resources in the reverse order of opening
+
+
+            if (statement != null) {
+
+
+                statement.close();
+
+
             }
-        } catch (SQLException e) {
-            throw new RuntimeException("Error fetching supplier by id", e);
+
+
         }
+
+
+        return generatedID;
+
+
     }
-
+ 
     @Override
-    public void updateSupplier(Supplier supplier) {
-        String sql = "UPDATE Supplier SET supplier_name=?, username=?, password=?, contact_email=?, contact_phone=?, address=?, role=? "
-                +
-                "WHERE supplier_id=?";
-        try (Connection conn = DatabaseConnectionManager.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setString(1, supplier.getSupplierName());
-            ps.setString(2, supplier.getUsername());
-            ps.setString(3, supplier.getPassword());
-            ps.setString(4, supplier.getEmail());
-            ps.setString(5, supplier.getPhone());
-            ps.setString(6, supplier.getAddress());
-            ps.setString(7, supplier.getRole());
-            ps.setInt(8, supplier.getSupplierId());
-            ps.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException("Error updating supplier", e);
-        }
-    }
 
-    @Override
-    public void deleteSupplier(int supplierId) {
-        String sql = "DELETE FROM Supplier WHERE supplier_id=?";
-        try (Connection conn = DatabaseConnectionManager.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql)) {
+    public Supplier getSupplierById(int supplierId) throws SQLException {
 
-            ps.setInt(1, supplierId);
-            ps.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException("Error deleting supplier", e);
-        }
-    }
 
-    @Override
-    public List<Supplier> getAllSuppliers() {
-        String sql = "SELECT supplier_id, supplier_name, username, password, contact_email, contact_phone, address, role FROM Supplier";
-        List<Supplier> list = new ArrayList<>();
-        try (Connection conn = DatabaseConnectionManager.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery()) {
+        Connection connection = null;
 
-            while (rs.next()) {
-                Supplier s = new Supplier();
-                s.setSupplierId(rs.getInt("supplier_id"));
-                s.setSupplierName(rs.getString("supplier_name"));
-                s.setUsername(rs.getString("username"));
-                s.setPassword(rs.getString("password"));
-                s.setEmail(rs.getString("contact_email"));
-                s.setPhone(rs.getString("contact_phone"));
-                s.setAddress(rs.getString("address"));
-                s.setRole(rs.getString("role"));
-                list.add(s);
+
+        PreparedStatement statement = null;
+
+
+        ResultSet resultSet = null;
+ 
+        try {
+
+
+            connection = DatabaseConnectionManager.getConnection();
+
+
+            String sql = "SELECT * FROM supplier WHERE supplier_id = ?";
+
+
+            statement = connection.prepareStatement(sql);
+
+
+            statement.setInt(1, supplierId);
+
+
+            resultSet = statement.executeQuery();
+ 
+            if (resultSet.next()) {
+
+
+                String supplierName = resultSet.getString("supplier_name");
+
+
+                String email = resultSet.getString("email");
+
+
+                String phone = resultSet.getString("phone");
+
+
+                String username = resultSet.getString("username");
+
+
+                String password = resultSet.getString("password");
+
+
+                String address = resultSet.getString("address");
+
+
+                String role = resultSet.getString("role");
+
+
+                return new Supplier(supplierId, supplierName, email, phone, username, password, address, role);
+
+
             }
+
+
         } catch (SQLException e) {
-            throw new RuntimeException("Error fetching all suppliers", e);
+
+
+            e.printStackTrace();
+
+
+            throw e; // Rethrow the exception
+
+
+        } finally {
+
+
+            if (connection != null) {
+
+
+                connection.close();
+
+
+            }
+
+
         }
-        return list;
+
+
+        return null;
+
+
+    }
+ 
+    @Override
+
+
+    public void updateSupplier(Supplier supplier) throws SQLException {
+
+
+        Connection connection = null;
+
+
+        PreparedStatement statement = null;
+ 
+        try {
+
+
+            connection = DatabaseConnectionManager.getConnection();
+
+
+            String sql = "UPDATE supplier SET supplier_name =?, email =?, phone =?, username =?, password =?, address =?, role =? WHERE supplier_id = ?";
+
+
+            statement = connection.prepareStatement(sql);
+
+
+            statement.setString(1, supplier.getSupplierName());
+
+
+            statement.setString(2, supplier.getEmail());
+
+
+            statement.setString(3, supplier.getPhone());
+
+
+            statement.setString(4, supplier.getUsername());
+
+
+            statement.setString(5, supplier.getPassword());
+
+
+            statement.setString(6, supplier.getAddress());
+
+
+            statement.setString(7, supplier.getRole());
+
+
+            statement.setInt(8, supplier.getSupplierId());
+
+
+            statement.executeUpdate();
+
+
+        } catch (SQLException e) {
+
+
+            e.printStackTrace();
+
+
+            throw e; // Rethrow the exception
+
+
+        } finally {
+
+
+            if (connection != null) {
+
+
+                connection.close();
+
+
+            }
+
+
+        }
+
+
+    }
+ 
+    @Override
+
+
+    public void deleteSupplier(int supplierId) throws SQLException {
+
+
+        Connection connection = null;
+
+
+        PreparedStatement statement = null;
+ 
+        try {
+
+
+            connection = DatabaseConnectionManager.getConnection();
+
+
+            String sql = "DELETE FROM supplier WHERE supplier_id = ?";
+
+
+            statement = connection.prepareStatement(sql);
+
+
+            statement.setInt(1, supplierId);
+
+
+            statement.executeUpdate();
+
+
+        } catch (SQLException e) {
+
+
+            e.printStackTrace();
+
+
+            throw e; // Rethrow the exception
+
+
+        } finally {
+
+
+            if (connection != null) {
+
+
+                connection.close();
+
+
+            }
+
+
+        }
+
+
+    }
+ 
+    @Override
+
+
+    public List<Supplier> getAllSuppliers() throws SQLException {
+
+
+        List<Supplier> suppliers = new ArrayList<>();
+
+
+        Connection connection = null;
+
+
+        PreparedStatement statement = null;
+
+
+        ResultSet resultSet = null;
+ 
+        try {
+
+
+            connection = DatabaseConnectionManager.getConnection();
+
+
+            String sql = "SELECT * FROM supplier";
+
+
+            statement = connection.prepareStatement(sql);
+
+
+            resultSet = statement.executeQuery();
+ 
+            while (resultSet.next()) {
+
+
+                int supplierId = resultSet.getInt("supplier_id");
+
+
+                String supplierName = resultSet.getString("supplier_name");
+
+
+                String email = resultSet.getString("email");
+
+
+                String phone = resultSet.getString("phone");
+
+
+                String username = resultSet.getString("username");
+
+
+                String password = resultSet.getString("password");
+
+
+                String address = resultSet.getString("address");
+
+
+                String role = resultSet.getString("role");
+
+
+                suppliers.add(new Supplier(supplierId, supplierName, email, phone, username, password, address, role));
+
+
+            }
+
+
+        } catch (SQLException e) {
+
+
+            e.printStackTrace();
+
+
+            throw e; // Rethrow the exception
+
+
+        } finally {
+
+
+            if (connection != null) {
+
+
+                connection.close();
+
+
+            }
+
+
+        }
+ 
+        return suppliers;
+
+
     }
 
-    @Override
-    public List<Supplier> getAllSuppliersSortedByName() {
-        List<Supplier> list = getAllSuppliers();
-        list.sort(Comparator.comparing(Supplier::getSupplierName, String.CASE_INSENSITIVE_ORDER));
-        return list;
-    }
+
 }

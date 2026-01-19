@@ -1,8 +1,8 @@
 package com.edutech.progressive.service;
 
-import com.edutech.progressive.entity.Shipment;
-
 import java.util.List;
+
+import com.edutech.progressive.entity.Shipment;
 
 public interface ShipmentService {
     List<Shipment> getAllShipments();
