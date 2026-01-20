@@ -76,11 +76,13 @@ public class ProductDAOImpl implements ProductDAO {
             e.printStackTrace();
 
 
-            throw e; 
+            throw e; // Rethrow the exception
 
 
         } finally {
 
+
+            // Close resources in the reverse order of opening
 
 
             if (statement != null) {

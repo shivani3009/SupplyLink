@@ -1,139 +1,109 @@
 package com.edutech.progressive.entity;
 
-public class Warehouse implements Comparable<Warehouse> {
- 
-    private int warehouseId;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.Id;
 
+@Entity
+public class Warehouse implements Comparable<Warehouse> {
+    @Id
+    @GeneratedValue
+    private int warehouseId;
 
     private int supplierId;
 
-
     private String warehouseName;
-
 
     private String location;
 
-
     private int capacity;
- 
+
     public Warehouse() {
 
-
     }
- 
-    public Warehouse(int warehouseId, int supplierId, String warehouseName, String location, int capacity) {
 
+    public Warehouse(int warehouseId, int supplierId, String warehouseName, String location, int capacity) {
 
         this.warehouseId = warehouseId;
 
-
         this.supplierId = supplierId;
-
 
         this.warehouseName = warehouseName;
 
-
         this.location = location;
-
 
         this.capacity = capacity;
 
-
     }
- 
-    public int getWarehouseId() {
 
+    public int getWarehouseId() {
 
         return warehouseId;
 
-
     }
- 
-    public void setWarehouseId(int warehouseId) {
 
+    public void setWarehouseId(int warehouseId) {
 
         this.warehouseId = warehouseId;
 
-
     }
- 
-    public int getSupplierId() {
 
+    public int getSupplierId() {
 
         return supplierId;
 
-
     }
- 
-    public void setSupplierId(int supplierId) {
 
+    public void setSupplierId(int supplierId) {
 
         this.supplierId = supplierId;
 
-
     }
- 
-    public String getWarehouseName() {
 
+    public String getWarehouseName() {
 
         return warehouseName;
 
-
     }
- 
-    public void setWarehouseName(String warehouseName) {
 
+    public void setWarehouseName(String warehouseName) {
 
         this.warehouseName = warehouseName;
 
-
     }
- 
-    public String getLocation() {
 
+    public String getLocation() {
 
         return location;
 
-
     }
- 
-    public void setLocation(String location) {
 
+    public void setLocation(String location) {
 
         this.location = location;
 
-
     }
- 
-    public int getCapacity() {
 
+    public int getCapacity() {
 
         return capacity;
 
-
     }
- 
-    public void setCapacity(int capacity) {
 
+    public void setCapacity(int capacity) {
 
         this.capacity = capacity;
 
-
     }
- 
-    @Override
 
+    @Override
 
     public int compareTo(Warehouse otherWarehouse) {
 
-
         // Implement comparison logic based on warehouse capacity
-
 
         return Double.compare(otherWarehouse.getCapacity(), this.getCapacity());
 
-
     }
-
 
 }
