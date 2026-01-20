@@ -8,61 +8,45 @@ import com.edutech.progressive.entity.Warehouse;
 import com.edutech.progressive.service.WarehouseService;
 
 public class WarehouseServiceImplArraylist implements WarehouseService {
- 
-    private static List<Warehouse> warehouseList = new ArrayList<>();
- 
-    @Override
 
+    private static List<Warehouse> warehouseList = new ArrayList<>();
+
+    @Override
 
     public List<Warehouse> getAllWarehouses() {
 
-
         return warehouseList;
 
-
     }
- 
-    @Override
 
+    @Override
 
     public int addWarehouse(Warehouse warehouse) {
 
-
         warehouseList.add(warehouse);
-
 
         return warehouseList.size();
 
-
     }
- 
-    @Override
 
+    @Override
 
     public List<Warehouse> getWarehousesSortedByCapacity() {
 
-
         List<Warehouse> sortedWarehouses = warehouseList;
-
 
         sortedWarehouses.sort(Comparator.comparing(Warehouse::getCapacity)); // Sort by supplier name
 
-
         return sortedWarehouses;
 
-
     }
- 
-    @Override
 
+    @Override
 
     public void emptyArrayList() {
 
-
         warehouseList = new ArrayList<>();
 
-
     }
-
 
 }
