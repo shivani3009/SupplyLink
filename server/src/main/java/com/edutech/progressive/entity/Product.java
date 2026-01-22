@@ -1,15 +1,23 @@
 package com.edutech.progressive.entity;
 
+import javax.persistence.CascadeType;
 import javax.persistence.Entity;
+import javax.persistence.ManyToOne;
 import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
 
 @Entity
 public class Product {
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int productId;
-    private int warehouseId;
+
+    @ManyToOne(cascade = CascadeType.MERGE)
+    @JoinColumn(name = "warehouseId")
+    private Warehouse warehouse;
+    // private int warehouseId;
     private String productName;
     private String productDescription;
     private int quantity;
@@ -21,12 +29,23 @@ public class Product {
     public Product(int productId, int warehouseId, String productName, String productDescription, int quantity,
             Long price) {
         this.productId = productId;
-        this.warehouseId = warehouseId;
+        this.warehouse.setWarehouseId(warehouseId);
         this.productName = productName;
         this.productDescription = productDescription;
         this.quantity = quantity;
         this.price = price;
     }
+
+    // public Product(int productId, Warehouse warehouse, String productName, String
+    // productDescription, int quantity,
+    // Long price) {
+    // this.productId = productId;
+    // this.warehouse = warehouse;
+    // this.productName = productName;
+    // this.productDescription = productDescription;
+    // this.quantity = quantity;
+    // this.price = price;
+    // }
 
     public int getProductId() {
         return productId;
@@ -36,13 +55,13 @@ public class Product {
         this.productId = productId;
     }
 
-    public int getWarehouseId() {
-        return warehouseId;
-    }
+    // public int getWarehouseId() {
+    // return warehouseId;
+    // }
 
-    public void setWarehouseId(int warehouseId) {
-        this.warehouseId = warehouseId;
-    }
+    // public void setWarehouseId(int warehouseId) {
+    // this.warehouseId = warehouseId;
+    // }
 
     public String getProductName() {
         return productName;
@@ -74,6 +93,14 @@ public class Product {
 
     public void setPrice(Long price) {
         this.price = price;
+    }
+
+    public Warehouse getWarehouse() {
+        return warehouse;
+    }
+
+    public void setWarehouse(Warehouse warehouse) {
+        this.warehouse = warehouse;
     }
 
 }
